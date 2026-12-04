@@ -1,5 +1,7 @@
 # System Design Study & Interview Guide
 
+> 🏋️ **Bài tập thực hành:** [`SystemDesign-Exercises.md`](SystemDesign-Exercises.md) — mini project theo từng chương + mốc lab xuyên suốt [`order-lab`](Labs-OrderLab.md). Đọc xong chương nào, làm bài của chương đó ngay.
+
 Tài liệu ôn tập toàn diện System Design cho kỹ sư phần mềm và phỏng vấn Technical System Design (Mid / Senior / Lead). Tài liệu này tập trung vào kiến trúc hệ thống phân tán, các building blocks, network protocols, reliability, security, observability, design patterns và các bài toán phỏng vấn thực tế kinh điển.
 
 > 💡 **Tài liệu liên quan**:

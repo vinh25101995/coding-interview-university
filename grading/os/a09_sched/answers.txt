@@ -1,0 +1,21 @@
+# OS A9 — Bài tính scheduling. Đề: OS-Exercises.md A9 (P1 0/8, P2 1/4, P3 2/9, P4 3/5).
+# Gantt ghi dạng danh sách tên process theo từng đoạn chạy liên tục, vd [P1, P2, P1]
+fcfs.avg_waiting =
+fcfs.avg_turnaround =
+sjf.gantt =
+sjf.avg_waiting =
+sjf.avg_turnaround =
+srtf.gantt =
+srtf.avg_waiting =
+srtf.avg_turnaround =
+rr4.gantt =
+rr4.avg_waiting =
+rr4.avg_turnaround =
+rr4.avg_response =
+# Câu thêm
+rr_huge_quantum_behaves_like =     # tên thuật toán
+four_jobs_100.fcfs_avg_turnaround =
+four_jobs_100.rr1_avg_turnaround =
+mlfq.interactive_job_level =       # top / bottom
+lottery.p_thread_250 =             # xác suất (0..1)
+lottery.expected_runs_thread_50_of_1000 =

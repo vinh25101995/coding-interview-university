@@ -1,5 +1,7 @@
 # Linux, Docker, Kubernetes & CI/CD — Kiến trúc hạ tầng cho Backend Engineer
 
+> 🏋️ **Bài tập thực hành:** [`DevOps-Exercises.md`](DevOps-Exercises.md) — mini project theo từng chương + mốc lab xuyên suốt [`order-lab`](Labs-OrderLab.md). Đọc xong chương nào, làm bài của chương đó ngay.
+
 Tài liệu ôn tập **hạ tầng chạy ứng dụng** dành cho Backend/Java engineer: từ Linux (process, memory, namespace, cgroup) → Docker (image, runtime, Dockerfile) → Kubernetes (control plane, workload, scheduling, probe, bảo mật) → CI/CD (pipeline, GitOps, deploy an toàn, supply chain) → kiến trúc tham chiếu end-to-end, checklist production và câu hỏi phỏng vấn.
 
 > 💡 **Tài liệu liên quan**:
@@ -8,6 +10,8 @@ Tài liệu ôn tập **hạ tầng chạy ứng dụng** dành cho Backend/Java
 > - [`SystemDesign.md`](SystemDesign.md): mục 1.5 Auto-scaling, 5.4 Service mesh, 5.5 Deployment strategies, 9 Observability.
 > - [`security-architecture-vi.md`](security-architecture-vi.md): mục 10 — Chuỗi cung ứng phần mềm & DevSecOps.
 > - [`SeniorGaps.md`](SeniorGaps.md): các bug thật liên quan nhiều pod, secret trong `docker-compose.yml`, Testcontainers.
+> - [`DockerK8s-DeepDive.md`](DockerK8s-DeepDive.md): **lab mổ xẻ** Docker (D1–D10) và kiến trúc Kubernetes (K1–K12): tắt từng thành phần control plane, đọc etcd, watch API, tự viết controller.
+> - [`Cloud.md`](Cloud.md): dịch vụ managed của AWS & Google Cloud (EKS/GKE, Cloud Run, IAM/workload identity, VPC, DB, FinOps) và so sánh các nhà cung cấp.
 
 ## 📖 Cách đọc tài liệu này
 

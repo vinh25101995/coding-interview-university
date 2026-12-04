@@ -1,0 +1,40 @@
+# A16 — Dự đoán TRƯỚC khi chạy grader. Grader sẽ chạy thật từng kịch bản trên PostgreSQL
+# và chấm dự đoán của bạn bằng kết quả thực tế.
+#
+# Giá trị cho mỗi ô:
+#   occurs     — anomaly xảy ra, cả hai transaction đều commit
+#   prevented  — không có anomaly, cả hai đều commit
+#   error      — một transaction bị PostgreSQL huỷ (SQLSTATE 40001 could not serialize)
+#
+# Kịch bản (T1, T2 là hai session; xem Database-Exercises.md A16):
+#   dirty_read         T1 sửa số dư (chưa commit) → T2 đọc → T1 rollback
+#   nonrepeatable_read T2 đọc số dư → T1 sửa + commit → T2 đọc lại
+#   phantom            T2 count(*) WHERE dept = 1 → T1 INSERT một người dept = 1 + commit → T2 count lại
+#   lost_update        T1, T2 cùng SELECT stock → T1 UPDATE stock = <đọc được> - 1, commit → T2 UPDATE stock = <đọc được> - 1, commit
+#   write_skew         2 bác sĩ đang trực; T1, T2 cùng đếm (=2) → T1 cho Alice nghỉ, T2 cho Bob nghỉ → cả hai commit
+
+dirty_read.read_committed =
+dirty_read.repeatable_read =
+dirty_read.serializable =
+
+nonrepeatable_read.read_committed =
+nonrepeatable_read.repeatable_read =
+nonrepeatable_read.serializable =
+
+phantom.read_committed =
+phantom.repeatable_read =
+phantom.serializable =
+
+lost_update.read_committed =
+lost_update.repeatable_read =
+lost_update.serializable =
+
+write_skew.read_committed =
+write_skew.repeatable_read =
+write_skew.serializable =
+
+# Câu hỏi lý thuyết (yes / no)
+theory.snapshot_isolation_prevents_lost_update =
+theory.snapshot_isolation_prevents_write_skew =
+# PostgreSQL có cho phép dirty read ở READ UNCOMMITTED không?
+theory.postgres_allows_dirty_read =

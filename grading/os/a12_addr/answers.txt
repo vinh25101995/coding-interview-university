@@ -1,0 +1,15 @@
+# OS A12 — Dịch địa chỉ & TLB. Đề: OS-Exercises.md A12. Số hex viết 0x...
+q1.level1_index =
+q1.level2_index =
+q1.offset =
+q1.physical =
+q2.entries_per_table =
+q2.levels =
+q2.flat_table_bytes =          # số byte (vd 1073741824)
+q3.reach_4k_kb =
+q3.reach_2m_mb =
+q4.eat_ns =
+q5.eat_ns =
+q5.slowdown_x =
+q6.va_0x1A00 =                 # địa chỉ vật lý (hex) hoặc fault
+q6.va_0x2100 =

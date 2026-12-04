@@ -1112,6 +1112,7 @@ Bạn sẽ biết thêm nhiều ứng dụng của đồ thị trong sách của
 
 - ### Process và Thread
     - [ ] Khóa học "Khoa học máy tính 162 - Hệ điều hành" (25 video):
+        - 📘 Tài liệu ôn tập theo khung CS162: [OS.md](../OS.md) · bài tập: [OS-Exercises.md](../OS-Exercises.md)
         - Về Process và Thread, xem video 1-11
         - [Hệ điều hành và lập trình hệ thống (video)](https://archive.org/details/ucberkeley-webcast-PL-XXv-cvA_iBDyz-ba4yDskqMDY6A1w_c)
     - [Sự khác nhau giữa một Process và một Thread?](https://www.quora.com/What-is-the-difference-between-a-process-and-a-thread)
@@ -1614,6 +1615,7 @@ Bạn không bao giờ thực sự học xong!
     - [Từ Mid lên Senior Backend: lấp lỗ hổng từ code thật (Mongo, Kafka, MQTT, batch job, refactor, testing)](../SeniorGaps.md)
     - [Bài tập thực hành Mid → Senior (tái hiện bug thật, có tiêu chí đạt)](../SeniorGaps-Exercises.md)
     - [Linux, Docker, Kubernetes & CI/CD: kiến trúc hạ tầng cho Backend (kèm Spring Boot trên K8s)](../DevOps.md)
+    - [Cloud cho Backend: AWS, Google Cloud & so sánh các nhà cung cấp (kèm Azure)](../Cloud.md)
     - [MIT (23 videos)](https://www.youtube.com/playlist?list=PLUl4u3cNGP62K2DjQLRxDNRi0z2IRWnNh)
         - [Introduction, Threat Models](https://www.youtube.com/watch?v=GqmQg-cszw4&index=1&list=PLUl4u3cNGP62K2DjQLRxDNRi0z2IRWnNh)
         - [Control Hijacking Attacks](https://www.youtube.com/watch?v=6bwzNg5qQ0o&list=PLUl4u3cNGP62K2DjQLRxDNRi0z2IRWnNh&index=2)

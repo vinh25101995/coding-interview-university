@@ -1,0 +1,17 @@
+# OS A3 (phần ✍️) — đoán output TRƯỚC khi chạy. Đề: OS-Exercises.md A3.
+a.child_prints_x =          # chương trình (a): con in x = ?
+a.parent_prints_x =         # cha in x = ?
+b.hi_lines =                # (b) có bao nhiêu dòng "hi"?
+c.terminal_A_count =        # (c) chạy ra terminal: chữ A xuất hiện mấy lần?
+c.file_A_count =            # (c) chạy ./c > out.txt: A xuất hiện mấy lần trong file?
+c2.terminal_A_count =       # nếu đổi thành printf("A\n"): ra terminal, A mấy lần?
+c2.file_A_count =           # ... và ra file, A mấy lần?
+d.first_line =              # (d) dòng đầu của f.txt (child / parent)
+d.line_count =              # (d) f.txt có mấy dòng? (offset có bị chia sẻ không?)
+e.after_exec_printed =      # (e) dòng "after exec" có được in không? (yes / no)
+e.done_lines =              # (e) "done" in mấy lần?
+# Câu thêm
+zombie_ps_state =           # ký tự trạng thái của zombie trong ps (một chữ cái)
+timeout_exit_code =         # mã thoát của lệnh timeout khi hết giờ (coreutils)
+not_found_exit_code =       # mã thoát khi lệnh không tồn tại
+sigkill_exit_code =         # mã thoát shell báo khi process bị SIGKILL

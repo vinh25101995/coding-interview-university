@@ -1,0 +1,2 @@
+# Lệnh chạy simulator của bạn (một dòng, chạy từ thư mục này). Simulator đọc JSON từ stdin, in JSON ra stdout.
+# Ví dụ:  python3 sim.py      |   java -cp out Sim     |   ./sim

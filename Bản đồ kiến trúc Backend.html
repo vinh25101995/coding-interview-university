@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bản đồ kiến trúc Backend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<style>
+:root{
+  --bg:#EEF1EF; --surface:#FFFFFF; --ink:#1C2A33; --muted:#5A6870; --line:#CDD5D0;
+  --arch:#0F6E6E; --arch-bg:#DDF0EE; --prob:#B33A2E; --prob-bg:#FBE6E3; --concept:#5B5FA8; --concept-bg:#E7E8F6;
+  --accent:#0F6E6E;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#11191E; --surface:#19242B; --ink:#E3EAEE; --muted:#9AA9B1; --line:#2E3E47;
+    --arch:#4FB3B0; --arch-bg:#173533; --prob:#EE7B6E; --prob-bg:#3A1F1C; --concept:#9DA2E8; --concept-bg:#25264A;
+    --accent:#4FB3B0; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11191E; --surface:#19242B; --ink:#E3EAEE; --muted:#9AA9B1; --line:#2E3E47;
+  --arch:#4FB3B0; --arch-bg:#173533; --prob:#EE7B6E; --prob-bg:#3A1F1C; --concept:#9DA2E8; --concept-bg:#25264A;
+  --accent:#4FB3B0; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+html{background:var(--bg)}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
+  font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.55}
+header{padding:.7rem 1rem;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center}
+header h1{font-size:1.25rem;margin:0;font-weight:700;letter-spacing:-.01em}
+.tools{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-left:auto}
+input[type=search]{font:inherit;font-size:.9rem;padding:.35rem .7rem;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);width:min(260px,60vw)}
+.btn{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--muted);width:100%}
+.legend span{display:inline-flex;align-items:center;gap:.35rem}
+.lg{width:16px;height:12px;border-radius:3px;border:1.5px solid}
+.lg.arch{background:var(--arch-bg);border-color:var(--arch)}
+.lg.prob{background:var(--prob-bg);border-color:var(--prob)}
+.lg.concept{background:var(--concept-bg);border-color:var(--concept);border-style:dashed}
+.app{flex:1;display:grid;grid-template-columns:1fr 390px;min-height:0}
+#graph{position:relative;min-height:0;overflow:hidden}
+#svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+aside{border-left:1px solid var(--line);overflow-y:auto;padding:1rem 1.15rem 2rem;background:var(--surface)}
+@media (max-width:780px){.app{grid-template-columns:1fr;grid-template-rows:55% 45%}aside{border-left:none;border-top:1px solid var(--line)}}
+
+.node{cursor:pointer}
+.node rect{stroke-width:1.5;transition:stroke-width .15s}
+.node.arch rect{fill:var(--arch-bg);stroke:var(--arch)}
+.node.prob rect{fill:var(--prob-bg);stroke:var(--prob)}
+.node.concept rect{fill:var(--concept-bg);stroke:var(--concept);stroke-dasharray:4 3}
+.node text{fill:var(--ink);font-size:12px;font-weight:500;pointer-events:none}
+.node.sel rect{stroke-width:3.5}
+.node.lin rect{stroke-width:2.5}
+.node.dim{opacity:.13}
+.node:focus{outline:none}
+.node:focus-visible rect{stroke:var(--ink);stroke-width:3}
+.link{fill:none;stroke-width:1.2}
+.link.s{stroke:var(--arch)}
+.link.c{stroke:var(--prob);stroke-dasharray:5 4}
+.link.r{stroke:var(--muted);stroke-dasharray:2 3;opacity:.6}
+.link.dim{opacity:.05}
+.link.hl{stroke-width:2.2;opacity:1}
+.link.lin{stroke-width:3;opacity:1}
+.mk-s{fill:var(--arch)} .mk-c{fill:var(--prob)}
+.clabel{font-size:30px;font-weight:700;fill:var(--muted);opacity:.35;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.node rect{transition:none}}
+
+aside h2{font-size:1.3rem;margin:.15rem 0 .4rem;line-height:1.25}
+.kind{font-size:.8rem;color:var(--muted)}
+.def{margin:0 0 1rem}
+aside h3{font-size:.95rem;margin:1.2rem 0 .45rem;font-weight:600}
+.hint{color:var(--muted);font-size:.9rem;margin:.2rem 0 .6rem}
+.chip{font:inherit;font-size:.88rem;text-align:left;border:1px solid var(--line);border-left-width:4px;background:var(--bg);color:var(--ink);border-radius:6px;padding:.25rem .6rem;cursor:pointer;margin:0 .3rem .35rem 0}
+.chip.k-arch{border-left-color:var(--arch)} .chip.k-prob{border-left-color:var(--prob)} .chip.k-concept{border-left-color:var(--concept)}
+.chip:hover{background:var(--surface)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.item{margin-bottom:.5rem}
+.sub{font-size:.82rem;color:var(--muted);margin:-.1rem 0 .2rem .25rem}
+.lnk{font:inherit;font-size:inherit;background:none;border:none;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.chain{border-left:2px solid var(--line);margin:.2rem 0 1rem .4rem;padding-left:.8rem}
+.chain .via{font-size:.78rem;color:var(--muted);margin:.05rem 0 .15rem}
+.chain .chip{margin:0}
+.chain .cur{font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bản đồ kiến trúc Backend</h1>
+  <div class="tools">
+    <input type="search" id="q" list="names" placeholder="Tìm thuật ngữ, ví dụ Saga" aria-label="Tìm thuật ngữ">
+    <datalist id="names"></datalist>
+    <button class="btn" id="fitBtn">Xem toàn cảnh</button>
+  </div>
+  <div class="legend">
+    <span><i class="lg arch"></i>Kiến trúc, giải pháp</span>
+    <span><i class="lg prob"></i>Vấn đề</span>
+    <span><i class="lg concept"></i>Khái niệm</span>
+    <span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--arch)" stroke-width="2"/></svg>giải quyết</span>
+    <span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--prob)" stroke-width="2" stroke-dasharray="5 4"/></svg>gây ra, dẫn tới</span>
+    <span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--muted)" stroke-width="2" stroke-dasharray="2 3"/></svg>liên quan</span>
+  </div>
+</header>
+<div class="app">
+  <div id="graph"><svg id="svg" aria-label="Bản đồ các vấn đề, giải pháp và khái niệm"></svg></div>
+  <aside id="panel" aria-live="polite"></aside>
+</div>
+
+<script>
+const C={
+ kt:{n:"Kiến trúc tổng thể",x:0,y:0}, db:{n:"Dữ liệu",x:-680,y:-30}, java:{n:"Java và concurrency",x:-500,y:-620},
+ sec:{n:"Bảo mật",x:450,y:-600}, msg:{n:"Giao tiếp và messaging",x:680,y:-10}, res:{n:"Resilience",x:60,y:620},
+ cache:{n:"Cache",x:-610,y:600}, ops:{n:"Vận hành",x:650,y:620}
+};
+const KIND={arch:"Kiến trúc hoặc giải pháp",prob:"Vấn đề",concept:"Khái niệm"};
+const N=[
+["p_users","Nhiều người dùng đồng thời","prob","kt","Điểm khởi đầu của hầu hết bài toán backend: lượng truy cập lớn, song song, và dữ liệu ngày càng nhiều."],
+["monolith","Monolith","arch","kt","Một ứng dụng, một codebase, một database, deploy cùng lúc. Đơn giản, transaction dễ, gọi hàm nội bộ nhanh. Là điểm xuất phát hợp lý cho hầu hết sản phẩm."],
+["p_mono","Monolith lớn khó phát triển và scale","prob","kt","Một thay đổi nhỏ cũng phải build và deploy cả hệ thống; nhiều team dẫm chân nhau; không scale riêng được phần đang nóng."],
+["modmono","Modular monolith","arch","kt","Chia module theo nghiệp vụ với ranh giới rõ ràng, nhưng vẫn deploy chung. Giữ được transaction và sự đơn giản, thường là bước nên thử trước microservice."],
+["micro","Microservice","arch","kt","Mỗi service deploy độc lập và sở hữu database riêng, giao tiếp qua mạng. Đổi lấy sự độc lập là toàn bộ độ phức tạp của hệ phân tán."],
+["ddd","Bounded context (DDD)","concept","kt","Ranh giới mà trong đó một mô hình nghiệp vụ và thuật ngữ có nghĩa nhất quán. Là cách đúng để vạch ranh giới module hoặc service: theo năng lực nghiệp vụ, không theo bảng dữ liệu."],
+["p_boundary","Distributed monolith","prob","kt","Chia service sai ranh giới, ví dụ theo entity: các service gọi chồng chéo, phải deploy cùng nhau, gánh nhược điểm của cả monolith lẫn microservice."],
+["conway","Luật Conway","concept","kt","Kiến trúc hệ thống có xu hướng phản chiếu cấu trúc giao tiếp của tổ chức. Ranh giới service nên khớp ranh giới team."],
+["strangler","Strangler fig","arch","kt","Tách monolith dần dần: đặt routing phía trước, chuyển từng năng lực sang service mới cho đến khi phần cũ không còn gì."],
+["p_bigbang","Viết lại toàn bộ một lần","prob","kt","Big-bang rewrite thường trễ hạn, bỏ sót nghiệp vụ ngầm và phải chạy song song hai hệ thống rất lâu."],
+["p_net","Mạng không tin cậy","prob","kt","Lời gọi qua mạng có thể chậm, lỗi, mất phản hồi hoặc bị lặp. Đây là gốc rễ của hầu hết vấn đề trong hệ phân tán."],
+["p_sync","Coupling đồng bộ","prob","kt","Service A phải chờ B trả lời; B chậm hoặc chết thì A cũng vậy. Độ sẵn sàng của cả chuỗi bằng tích độ sẵn sàng từng service."],
+["p_dtx","Mất transaction chung","prob","kt","Mỗi service một database nên không thể bọc các thao tác xuyên service trong một ACID transaction."],
+["p_join","Không JOIN được giữa các service","prob","kt","Dữ liệu nằm ở nhiều database; muốn ghép phải gọi nhiều API, chậm và phức tạp."],
+["twopc","Two-phase commit (2PC)","arch","kt","Coordinator yêu cầu mọi bên chuẩn bị, rồi ra lệnh cùng commit hoặc cùng rollback. Đảm bảo tính nguyên tử giữa nhiều nguồn dữ liệu."],
+["p_2pc","2PC khoá lâu, phụ thuộc coordinator","prob","kt","Các bên giữ khoá trong lúc chờ; coordinator chết giữa chừng làm tài nguyên treo. Giảm độ sẵn sàng và ít message broker hỗ trợ."],
+["saga","Saga","arch","kt","Chuỗi transaction cục bộ; bước sau lỗi thì chạy compensating action hoàn tác bước trước. Hai kiểu: choreography (các service phản ứng theo event) và orchestration (có bộ điều phối)."],
+["p_comp","Compensation và trạng thái dở dang","prob","kt","Phải viết logic hoàn tác cho từng bước, và người khác có thể thấy trạng thái trung gian vì saga thiếu Isolation. Giảm bằng trạng thái PENDING và semantic lock."],
+["gateway","API Gateway","arch","kt","Cửa vào duy nhất cho client: routing, xác thực, rate limit, gom nhiều API thành một."],
+["p_entry","Client phải biết nhiều service","prob","kt","Client gọi trực tiếp nhiều service, xác thực lặp lại ở nhiều nơi và lộ cấu trúc nội bộ."],
+["discovery","Service discovery","arch","kt","Tìm địa chỉ service theo tên thay vì IP cố định: DNS của Kubernetes Service, Eureka, Consul."],
+["p_addr","Địa chỉ service thay đổi liên tục","prob","kt","Instance được tạo và huỷ khi scale hoặc restart nên IP không cố định."],
+["cap","CAP và PACELC","concept","kt","Khi mạng bị chia cắt (partition), chỉ chọn được Consistency hoặc Availability. PACELC bổ sung: khi không có partition vẫn phải đánh đổi Latency và Consistency."],
+["p_eventual","Eventual consistency","prob","kt","Dữ liệu ở các nơi chỉ khớp nhau sau một khoảng thời gian; người dùng có thể thấy dữ liệu cũ. Phải quyết định theo nghiệp vụ là chấp nhận được hay không."],
+
+["mq","Message queue, event-driven","arch","msg","Giao tiếp bất đồng bộ qua broker như Kafka hay RabbitMQ: bên gửi không chờ bên nhận, broker giữ message khi bên nhận bận hoặc chết."],
+["p_spike","Đột biến tải","prob","msg","Lượng request tăng vọt vượt khả năng xử lý tức thời của hệ thống."],
+["semantics","At-least-once, exactly-once","concept","msg","Ba mức đảm bảo giao message: at-most-once (có thể mất), at-least-once (có thể trùng), exactly-once (khó và tốn). Thực tế phổ biến nhất là at-least-once cộng consumer idempotent."],
+["p_dup","Message bị trùng","prob","msg","Consumer xử lý xong nhưng chưa kịp ack đã chết, broker giao lại message lần nữa."],
+["idem","Idempotency","arch","msg","Thực hiện một thao tác nhiều lần cho kết quả như một lần. Dùng idempotency key, unique constraint, hoặc bảng lưu ID event đã xử lý."],
+["p_order","Mất thứ tự","prob","msg","Nhiều consumer song song có thể xử lý các event của cùng một đối tượng sai thứ tự."],
+["partkey","Partition key","arch","msg","Kafka chỉ đảm bảo thứ tự trong một partition; chọn key như mã đơn hàng để mọi event của một đối tượng vào cùng partition."],
+["p_hotkey","Hot partition, hot shard","prob","msg","Một key có quá nhiều dữ liệu dồn vào một partition hoặc shard, làm một nơi quá tải trong khi nơi khác rảnh. Giảm bằng key chi tiết hơn hoặc thêm hậu tố."],
+["p_poison","Poison message","prob","msg","Message lỗi mãi không xử lý được, retry liên tục và chặn các message phía sau."],
+["dlq","Retry topic và DLQ","arch","msg","Chuyển message lỗi sang topic retry có độ trễ tăng dần, cuối cùng vào dead letter queue để xử lý thủ công."],
+["p_dual","Dual write","prob","msg","Ghi database và gửi message là hai hệ thống riêng: một bên thành công, bên kia thất bại thì dữ liệu lệch nhau."],
+["outbox","Transactional outbox","arch","msg","Ghi dữ liệu nghiệp vụ và bản ghi event trong cùng một transaction DB; một tiến trình relay đọc bảng outbox rồi publish lên broker."],
+["cdc","Change Data Capture","arch","msg","Đọc log thay đổi của database (MySQL binlog) bằng công cụ như Debezium để phát event, không cần polling."],
+["p_consumer","Consumer quá tải","prob","msg","Broker đẩy message nhanh hơn khả năng xử lý, hoặc vượt giới hạn tài nguyên như 400 cuộc gọi đồng thời."],
+["backpressure","Backpressure, prefetch","arch","msg","Bên nhận báo tốc độ nó chịu được. RabbitMQ: đặt prefetch (basic.qos) và chỉ ack khi xong. Kafka: consumer tự kéo (pull) nên tự điều tiết."],
+["cqrs","CQRS","arch","msg","Tách mô hình ghi và mô hình đọc; mô hình đọc được dựng từ event để phục vụ truy vấn kết hợp dữ liệu nhiều service."],
+["es","Event sourcing","arch","msg","Lưu chuỗi event thay vì trạng thái hiện tại; trạng thái được dựng lại bằng cách phát lại event. Có lịch sử đầy đủ để audit."],
+
+["p_cascade","Lỗi dây chuyền","prob","res","Một service phía sau chậm, thread của các service gọi nó bị chiếm hết, rồi cả chuỗi sập theo (cascading failure)."],
+["timeout","Timeout","arch","res","Giới hạn thời gian chờ cho mọi lời gọi mạng. Không có timeout thì thread có thể chờ vô hạn."],
+["retry","Retry, backoff, jitter","arch","res","Thử lại lỗi tạm thời; khoảng chờ tăng dần (exponential backoff) cộng ngẫu nhiên (jitter) để các client không thử lại cùng lúc."],
+["p_storm","Retry storm","prob","res","Hàng nghìn client cùng thử lại dồn vào một service đang yếu, khiến nó không thể hồi phục."],
+["p_retry_dup","Retry gây thao tác lặp","prob","res","Request đã thành công nhưng phản hồi bị mất; client thử lại và thao tác như trừ tiền chạy hai lần."],
+["cb","Circuit breaker","arch","res","Đếm lỗi; vượt ngưỡng thì mở mạch và trả lỗi ngay; sau một lúc chuyển half-open thử vài request. Thư viện: Resilience4j."],
+["bulkhead","Bulkhead","arch","res","Cấp thread pool hoặc connection riêng cho từng dependency, để một dependency hỏng không ăn hết tài nguyên chung."],
+["fallback","Fallback, graceful degradation","concept","res","Khi phụ thuộc hỏng, trả dữ liệu cache, giá trị mặc định hoặc tắt tính năng phụ thay vì lỗi toàn bộ."],
+["ratelimit","Rate limiting","arch","res","Giới hạn số request mỗi client trong một khoảng thời gian bằng token bucket hoặc sliding window; vượt thì trả 429 kèm Retry-After."],
+["p_shared","Bộ đếm phải dùng chung","prob","res","Mỗi instance tự đếm thì giới hạn thực bị nhân lên theo số instance; cần bộ đếm chung và cập nhật nguyên tử."],
+
+["p_readload","Database quá tải đọc","prob","cache","Phần lớn traffic là đọc lặp lại cùng một dữ liệu."],
+["cache","Cache (cache-aside)","arch","cache","Đọc cache trước, miss thì đọc DB rồi ghi vào cache. Khi ghi: cập nhật DB rồi xoá cache."],
+["redis","Redis","concept","cache","Kho key-value trong bộ nhớ với nhiều cấu trúc dữ liệu; Lua script chạy nguyên tử. Dùng cho cache, bộ đếm, khoá phân tán."],
+["p_stale","Dữ liệu cache cũ","prob","cache","Cache và DB lệch nhau, kể cả do race giữa một lần đọc chậm và một lần ghi."],
+["inval","TTL và invalidation","arch","cache","Luôn đặt TTL; xoá cache khi ghi; delayed double delete; hoặc invalidate theo CDC từ binlog."],
+["p_stampede","Cache stampede","prob","cache","Key nóng hết hạn, hàng nghìn request cùng miss và cùng đập vào DB."],
+["single","Single-flight, jitter, refresh sớm","arch","cache","Chỉ một request được nạp lại key (khoá SET NX EX); TTL cộng ngẫu nhiên; làm mới trước khi hết hạn; trả dữ liệu cũ trong lúc làm mới."],
+["p_penet","Cache penetration","prob","cache","Truy vấn key không tồn tại nên luôn miss và luôn xuống DB; có thể bị lợi dụng để tấn công."],
+["bloom","Cache rỗng, Bloom filter","arch","cache","Lưu cả kết quả không tìm thấy với TTL ngắn, hoặc dùng Bloom filter loại trước các key chắc chắn không tồn tại."],
+
+["rdbms","Database quan hệ, ACID","arch","db","Atomicity, Consistency, Isolation, Durability: các thao tác trong một transaction cùng thành công hoặc cùng thất bại."],
+["p_conc","Ghi đồng thời","prob","db","Nhiều transaction cùng đọc và sửa một dữ liệu."],
+["isolation","Isolation level, MVCC","concept","db","Read Uncommitted, Read Committed, Repeatable Read, Serializable. MVCC giữ nhiều phiên bản dữ liệu để đọc không chặn ghi."],
+["p_lost","Lost update","prob","db","Hai transaction cùng đọc giá trị cũ rồi cùng ghi; thay đổi của một bên bị ghi đè. Ví dụ: hai picker cùng giữ món hàng cuối cùng."],
+["optlock","Optimistic locking","arch","db","Thêm cột version, update kèm điều kiện version; không khớp là xung đột, retry hoặc trả 409. Hợp khi ít tranh chấp."],
+["p_conflict","Tranh chấp cao, retry liên tục","prob","db","Với dữ liệu nóng, optimistic lock thất bại nhiều lần, lãng phí công xử lý."],
+["pesslock","Pessimistic locking","arch","db","Khoá bản ghi ngay khi đọc (SELECT FOR UPDATE); người đến sau phải chờ. Hợp khi tranh chấp cao."],
+["p_deadlock","Deadlock, chờ khoá","prob","db","Hai transaction giữ khoá mà bên kia cần. Tránh bằng khoá theo thứ tự cố định, transaction ngắn và lock timeout."],
+["p_slowread","Truy vấn chậm khi dữ liệu lớn","prob","db","Full table scan trên bảng hàng triệu dòng."],
+["index","Index","arch","db","Cấu trúc B+tree giúp tìm nhanh; composite index theo quy tắc leftmost prefix; covering index tránh phải đọc bảng."],
+["p_slowwrite","Ghi chậm hơn, tốn bộ nhớ","prob","db","Mỗi index phải được cập nhật mỗi lần ghi. Chỉ tạo index cho truy vấn thật sự cần."],
+["replica","Read replica","arch","db","Bản sao chỉ đọc của primary, chia tải đọc ra nhiều máy."],
+["p_lag","Replication lag","prob","db","Replica chậm hơn primary; người dùng ghi xong đọc lại không thấy. Giải bằng read-your-writes: đọc từ primary ngay sau khi ghi."],
+["p_writeload","Một máy không chịu nổi tải ghi","prob","db","Replica chỉ chia tải đọc; dữ liệu và lượng ghi vẫn dồn vào một primary."],
+["sharding","Sharding, partitioning","arch","db","Chia dữ liệu theo shard key ra nhiều database. Cách chọn key quyết định độ cân bằng."],
+["p_crossshard","Truy vấn xuyên shard","prob","db","Query không có shard key phải hỏi mọi shard; transaction nhiều shard lại quay về bài toán phân tán."],
+["p_schema","Đổi schema khi app đang chạy","prob","db","Khi rolling deploy, bản cũ và bản mới chạy song song nên đổi tên hoặc xoá cột sẽ làm vỡ bản cũ."],
+["expand","Expand and contract","arch","db","Thêm cấu trúc mới, ghi cả hai, backfill theo lô, chuyển đọc, rồi mới gỡ cấu trúc cũ. Mỗi bước là một lần deploy."],
+["orm","ORM, JPA","arch","db","Ánh xạ object sang bảng, tự sinh SQL, tự theo dõi thay đổi (dirty checking)."],
+["p_mapping","SQL và ánh xạ thủ công tốn công","prob","db","JDBC thuần lặp lại rất nhiều code ánh xạ."],
+["p_n1","N+1 query","prob","db","Một query lấy danh sách rồi lazy load thêm N query cho từng phần tử."],
+["fetch","JOIN FETCH, EntityGraph","arch","db","Lấy quan hệ cùng lúc trong một query, hoặc batch fetch để gom thành vài query IN."],
+["connpool","Connection pool","concept","db","Giữ sẵn một số kết nối DB để tái sử dụng (HikariCP). Kích thước pool thường là giới hạn thật của throughput."],
+
+["tpr","Thread-per-request","arch","java","Mô hình Servlet truyền thống: mỗi request chiếm một thread từ đầu đến cuối."],
+["p_threadcost","Thread hệ điều hành đắt","prob","java","Mỗi platform thread ứng với một OS thread, đặt trước khoảng 1 MB stack và tốn chi phí context switch; số lượng bị giới hạn."],
+["threadpool","Thread pool","arch","java","Tái sử dụng một số thread cố định (ExecutorService) thay vì tạo mới; có hàng đợi và rejection policy."],
+["p_ioblock","Thread bị chặn khi chờ I/O","prob","java","Thread ngồi chờ DB hoặc HTTP, không làm gì nhưng vẫn chiếm chỗ; pool cạn trong khi CPU rảnh."],
+["reactive","Reactive, async","arch","java","Không chặn thread khi chờ I/O: CompletableFuture, WebFlux, Reactor. Vài thread phục vụ rất nhiều request."],
+["p_reactcomplex","Code async khó viết và debug","prob","java","Chuỗi callback khó đọc, stack trace vô nghĩa, mất ThreadLocal như MDC và SecurityContext."],
+["vthread","Virtual threads","arch","java","Thread nhẹ do JVM quản lý (Java 21): viết code chặn kiểu tuần tự, JVM tự unmount khỏi carrier thread khi chờ I/O."],
+["p_pinning","Pinning, nghẽn ở tài nguyên sau","prob","java","Trước Java 24, chặn trong synchronized giữ chặt carrier thread; và hàng triệu virtual thread vẫn phải xếp hàng chờ connection pool."],
+["p_race","Race condition, visibility","prob","java","Nhiều thread cùng truy cập dữ liệu chung: kết quả sai, hoặc thread này không thấy thay đổi của thread kia."],
+["jmm","Java Memory Model","concept","java","Quy tắc happens-before. volatile đảm bảo visibility; synchronized, Lock và Atomic (CAS) đảm bảo tính nguyên tử."],
+["pstream","parallelStream","arch","java","Chia việc tính toán ra nhiều core qua common ForkJoinPool."],
+["p_cpu","Tính toán nặng chạy tuần tự","prob","java","Chỉ dùng một core cho việc nặng CPU."],
+["p_commonpool","Chặn common ForkJoinPool","prob","java","Gọi I/O trong parallelStream chiếm pool dùng chung toàn JVM, làm treo những phần không liên quan."],
+["p_crosscut","Logic lặp lại khắp nơi","prob","java","Transaction, log, bảo mật, cache phải viết lặp lại ở mọi method."],
+["proxy","Spring AOP proxy","arch","java","Spring bọc bean trong proxy để chèn transaction, cache, security trước và sau lời gọi, như @Transactional."],
+["p_selfinv","Self-invocation bỏ qua proxy","prob","java","Gọi method @Transactional từ method khác trong cùng class đi qua this nên không có transaction. Sửa: tách bean, tự inject, hoặc TransactionTemplate."],
+
+["p_debug","Khó lần theo một request","prob","ops","Một request đi qua nhiều service, log nằm rải rác ở nhiều nơi."],
+["tracing","Distributed tracing","arch","ops","Gắn trace ID và span cho từng chặng (OpenTelemetry) để thấy toàn bộ đường đi và chỗ chậm."],
+["logging","Structured logging","arch","ops","Log dạng JSON có trace ID (MDC) để tìm kiếm và ghép log giữa các service."],
+["p_blind","Không biết hệ thống khoẻ không","prob","ops","Chỉ phát hiện sự cố khi người dùng phàn nàn."],
+["metrics","Metrics","arch","ops","Số đo theo thời gian với Micrometer và Prometheus. RED cho service (rate, errors, duration), USE cho tài nguyên."],
+["slo","SLI, SLO, error budget","concept","ops","Chỉ số đo trải nghiệm người dùng, mục tiêu cho chỉ số đó, và ngân sách lỗi quyết định khi nào ưu tiên ổn định hơn tính năng."],
+["p_env","Chạy được ở máy tôi","prob","ops","Môi trường dev, test, production khác nhau về thư viện và cấu hình."],
+["container","Container","arch","ops","Đóng gói app cùng môi trường chạy (Docker image) để chạy giống nhau ở mọi nơi."],
+["p_manycont","Quản lý hàng trăm container","prob","ops","Ai restart khi container chết, ai scale, ai phân bổ máy?"],
+["k8s","Kubernetes","arch","ops","Điều phối container: tự restart, scale (HPA), rolling update, probe, service discovery. JVM cần MaxRAMPercentage để không bị OOMKilled."],
+["p_deploy","Mỗi lần deploy là một rủi ro","prob","ops","Deploy thường xuyên hơn; một bản lỗi có thể ảnh hưởng toàn bộ người dùng."],
+["deploystrat","Canary, blue-green, feature flag","arch","ops","Đưa bản mới cho một phần nhỏ người dùng trước, giữ đường lui nhanh, tách việc deploy khỏi việc bật tính năng."],
+["p_oom","Memory leak, OutOfMemoryError","prob","ops","Object bị giữ tham chiếu mãi, như static map hoặc ThreadLocal trong thread pool, cho đến khi heap đầy."],
+["heapdump","Heap dump, GC log","concept","ops","Ảnh chụp heap (jcmd GC.heap_dump, HeapDumpOnOutOfMemoryError) phân tích bằng Eclipse MAT; GC log cho thấy bộ nhớ còn lại sau mỗi lần GC."],
+
+["session","Session phía server","arch","sec","Server lưu trạng thái đăng nhập, client chỉ giữ session ID trong cookie."],
+["p_sticky","Session khó scale ngang","prob","sec","Request phải quay về đúng server giữ session, hoặc phải có session store dùng chung."],
+["jwt","OAuth2, OIDC, JWT","arch","sec","Token tự chứa thông tin và được ký số; mọi service tự kiểm tra chữ ký mà không cần hỏi lại. OAuth2 để cấp quyền, OIDC để xác thực danh tính."],
+["p_revoke","Khó thu hồi token","prob","sec","Token vẫn hợp lệ đến khi hết hạn, kể cả khi người dùng đã đăng xuất hoặc bị khoá."],
+["refresh","Access token ngắn, refresh token","arch","sec","Access token sống vài phút; refresh token dùng để lấy token mới và có thể bị thu hồi ở server."],
+["p_auth","Xác thực lặp ở nhiều service","prob","sec","Mỗi service tự làm đăng nhập là trùng lặp và dễ sai."],
+["p_trust","Tin tưởng mạng nội bộ","prob","sec","Chỉ bảo vệ ở gateway: kẻ tấn công vào được bên trong là gọi được mọi service."],
+["zerotrust","Zero trust, mTLS","arch","sec","Mọi lời gọi đều phải xác thực: service chứng minh danh tính bằng chứng chỉ (mTLS), thường qua service mesh như Istio; mỗi service tự kiểm tra token và audience."]
+];
+const E=[
+["monolith","p_mono","c"],["modmono","p_mono","s"],["micro","p_mono","s"],["ddd","modmono","r"],["ddd","micro","r"],
+["micro","p_boundary","c"],["ddd","p_boundary","s"],["conway","ddd","r"],["conway","p_boundary","r"],
+["micro","p_bigbang","c"],["strangler","p_bigbang","s"],
+["micro","p_net","c"],["micro","p_sync","c"],["micro","p_dtx","c"],["micro","p_join","c"],["micro","p_entry","c"],["micro","p_addr","c"],
+["micro","p_debug","c"],["micro","p_deploy","c"],["micro","p_auth","c"],["micro","p_blind","c"],
+["twopc","p_dtx","s"],["twopc","p_2pc","c"],["saga","p_dtx","s"],["saga","p_2pc","s"],["saga","p_comp","c"],["saga","p_eventual","c"],["saga","mq","r"],
+["gateway","p_entry","s"],["gateway","p_auth","s"],["gateway","p_trust","c"],["discovery","p_addr","s"],["k8s","p_addr","s"],["k8s","discovery","r"],
+["cap","p_eventual","r"],["cap","p_net","r"],["p_lag","cap","r"],
+["p_sync","p_cascade","c"],["mq","p_sync","s"],["mq","p_spike","s"],["mq","p_dup","c"],["mq","p_order","c"],["mq","p_poison","c"],
+["mq","p_dual","c"],["mq","p_eventual","c"],["mq","p_consumer","c"],["semantics","p_dup","r"],["idem","p_dup","s"],
+["partkey","p_order","s"],["partkey","p_hotkey","c"],["dlq","p_poison","s"],["dlq","p_order","c"],["outbox","p_dual","s"],["outbox","p_dup","c"],
+["cdc","outbox","r"],["cdc","p_stale","s"],["backpressure","p_consumer","s"],["cqrs","p_join","s"],["cqrs","p_eventual","c"],["es","cqrs","r"],
+["retry","p_net","s"],["retry","p_storm","c"],["retry","p_retry_dup","c"],["idem","p_retry_dup","s"],["cb","p_storm","s"],["cb","p_cascade","s"],
+["timeout","p_cascade","s"],["bulkhead","p_cascade","s"],["fallback","cb","r"],["ratelimit","p_spike","s"],["ratelimit","p_storm","s"],["ratelimit","p_shared","c"],
+["redis","p_shared","s"],["redis","cache","r"],
+["p_users","p_spike","c"],["p_users","p_readload","c"],["p_users","p_conc","c"],["p_users","p_slowread","c"],["p_users","p_writeload","c"],
+["cache","p_readload","s"],["cache","p_slowread","s"],["cache","p_stale","c"],["cache","p_stampede","c"],["cache","p_penet","c"],["cache","p_eventual","c"],
+["inval","p_stale","s"],["single","p_stampede","s"],["bloom","p_penet","s"],
+["rdbms","isolation","r"],["rdbms","connpool","r"],["isolation","p_conc","s"],["isolation","p_lost","c"],["optlock","p_lost","s"],["optlock","p_conflict","c"],
+["pesslock","p_lost","s"],["pesslock","p_conflict","s"],["pesslock","p_deadlock","c"],["index","p_slowread","s"],["index","p_slowwrite","c"],
+["replica","p_readload","s"],["replica","p_lag","c"],["sharding","p_writeload","s"],["sharding","p_crossshard","c"],["sharding","p_hotkey","c"],
+["deploystrat","p_schema","c"],["k8s","p_schema","c"],["expand","p_schema","s"],
+["rdbms","p_mapping","c"],["orm","p_mapping","s"],["orm","p_n1","c"],["fetch","p_n1","s"],
+["tpr","p_threadcost","c"],["threadpool","p_threadcost","s"],["threadpool","p_ioblock","c"],["tpr","p_ioblock","c"],["threadpool","p_race","c"],["threadpool","p_oom","c"],
+["reactive","p_ioblock","s"],["reactive","p_reactcomplex","c"],["vthread","p_ioblock","s"],["vthread","p_reactcomplex","s"],["vthread","p_pinning","c"],
+["connpool","p_pinning","r"],["jmm","p_race","s"],["pstream","p_cpu","s"],["pstream","p_commonpool","c"],["vthread","p_commonpool","s"],
+["proxy","p_crosscut","s"],["proxy","p_selfinv","c"],
+["tracing","p_debug","s"],["logging","p_debug","s"],["metrics","p_blind","s"],["slo","metrics","r"],
+["container","p_env","s"],["container","p_manycont","c"],["k8s","p_manycont","s"],["deploystrat","p_deploy","s"],["k8s","deploystrat","r"],["heapdump","p_oom","s"],
+["session","p_sticky","c"],["jwt","p_sticky","s"],["jwt","p_auth","s"],["jwt","p_revoke","c"],["refresh","p_revoke","s"],["zerotrust","p_trust","s"]
+];
+
+const nodes=N.map(([id,name,k,c,def])=>({id,name,k,c,def}));
+const byId=Object.fromEntries(nodes.map(n=>[n.id,n]));
+const links=E.map(([s,t,r])=>({source:s,target:t,r}));
+const reduce=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+function preds(id){
+  const n=byId[id];
+  if(n.k==="prob")return E.filter(e=>e[1]===id&&e[2]==="c").map(e=>e[0]);
+  return E.filter(e=>e[0]===id&&e[2]==="s").map(e=>e[1]);
+}
+function lineages(id){
+  const out=[];
+  (function go(x,path){
+    if(out.length>400)return;
+    const ps=preds(x).filter(p=>!path.includes(p));
+    if(!ps.length){if(path.length>1)out.push(path.slice().reverse());return}
+    ps.forEach(p=>{path.push(p);go(p,path);path.pop()});
+  })(id,[id]);
+  out.sort((a,b)=>a.length-b.length);
+  const roots=new Set(),res=[];
+  for(const p of out){if(roots.has(p[0]))continue;roots.add(p[0]);res.push(p);if(res.length===3)break}
+  return res;
+}
+
+function wrap(s){
+  const w=s.split(" "),lines=[];let cur="";
+  for(const x of w){const t=(cur+" "+x).trim();if(t.length>21&&cur){lines.push(cur);cur=x}else cur=t}
+  if(cur)lines.push(cur);return lines;
+}
+let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};
+
+const svg=d3.select("#svg"),svgEl=svg.node();
+const defs=svg.append("defs");
+["s","c"].forEach(k=>defs.append("marker").attr("id","m-"+k).attr("viewBox","0 0 10 10").attr("refX",9).attr("refY",5)
+  .attr("markerWidth",7).attr("markerHeight",7).attr("orient","auto").append("path").attr("d","M0,0L10,5L0,10z").attr("class","mk-"+k));
+const g=svg.append("g");
+const zoom=d3.zoom().scaleExtent([.12,3]).on("zoom",e=>g.attr("transform",e.transform));
+svg.call(zoom).on("dblclick.zoom",null);
+svg.on("click",e=>{if(e.target===svgEl)select(null)});
+
+let nodeSel,linkSel,cur=null;
+
+function border(n,ox,oy){
+  const dx=ox-n.x,dy=oy-n.y;if(!dx&&!dy)return[n.x,n.y];
+  const s=Math.min(dx?(n.w/2+3)/Math.abs(dx):Infinity,dy?(n.h/2+3)/Math.abs(dy):Infinity);
+  return[n.x+dx*s,n.y+dy*s];
+}
+function place(){
+  nodeSel.attr("transform",d=>`translate(${d.x},${d.y})`);
+  linkSel.attr("d",l=>{const a=border(l.source,l.target.x,l.target.y),b=border(l.target,l.source.x,l.source.y);return`M${a[0]},${a[1]}L${b[0]},${b[1]}`});
+}
+
+function build(){
+  const ctx=document.createElement("canvas").getContext("2d");
+  ctx.font='500 12px "Be Vietnam Pro", system-ui, sans-serif';
+  nodes.forEach(n=>{
+    n.lines=wrap(n.name);
+    n.w=Math.max(...n.lines.map(l=>ctx.measureText(l).width))+22;
+    n.h=n.lines.length*15+13;
+    n.r=Math.max(n.w*0.47,n.h*0.6)+10;
+    const c=C[n.c];n.x=c.x+(rnd()-.5)*260;n.y=c.y+(rnd()-.5)*260;
+  });
+  const sim=d3.forceSimulation(nodes).randomSource(rnd)
+    .force("link",d3.forceLink(links).id(d=>d.id).distance(l=>l.source.r+l.target.r+(l.source.c===l.target.c?12:80)).strength(l=>l.source.c===l.target.c?.35:.03))
+    .force("charge",d3.forceManyBody().strength(-160))
+    .force("x",d3.forceX(d=>C[d.c].x).strength(.12))
+    .force("y",d3.forceY(d=>C[d.c].y).strength(.12))
+    .force("collide",d3.forceCollide(d=>d.r).strength(1).iterations(3)).stop();
+  for(let i=0;i<650;i++)sim.tick();
+
+  Object.entries(C).forEach(([k,c])=>{
+    const m=nodes.filter(n=>n.c===k);
+    const cx=d3.mean(m,n=>n.x),top=d3.min(m,n=>n.y-n.h/2);
+    g.append("text").attr("class","clabel").attr("x",cx).attr("y",top-28).attr("text-anchor","middle").text(c.n);
+  });
+
+  linkSel=g.append("g").selectAll("path").data(links).join("path")
+    .attr("class",d=>"link "+d.r).attr("marker-end",d=>d.r==="r"?null:`url(#m-${d.r})`);
+  nodeSel=g.append("g").selectAll("g").data(nodes).join("g")
+    .attr("class",d=>"node "+d.k).attr("tabindex",0).attr("role","button").attr("aria-label",d=>`${KIND[d.k]}: ${d.name}`);
+  nodeSel.append("rect").attr("x",d=>-d.w/2).attr("y",d=>-d.h/2).attr("width",d=>d.w).attr("height",d=>d.h).attr("rx",d=>d.k==="prob"?d.h/2>14?14:d.h/2:5);
+  nodeSel.append("text").attr("text-anchor","middle").each(function(d){
+    const t=d3.select(this),y0=-(d.lines.length-1)*7.5;
+    d.lines.forEach((l,i)=>t.append("tspan").attr("x",0).attr("y",y0+i*15).attr("dy","0.35em").text(l));
+  });
+  nodeSel.on("click",(e,d)=>{e.stopPropagation();select(d.id)})
+    .on("keydown",(e,d)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(d.id)}})
+    .call(d3.drag().clickDistance(4).on("drag",(e,d)=>{d.x=e.x;d.y=e.y;place()}));
+  place();fit(false);
+
+  const dl=document.getElementById("names");
+  nodes.slice().sort((a,b)=>a.name.localeCompare(b.name,"vi")).forEach(n=>{const o=document.createElement("option");o.value=n.name;dl.appendChild(o)});
+}
+
+function fit(anim){
+  const x0=d3.min(nodes,n=>n.x-n.w/2)-40,x1=d3.max(nodes,n=>n.x+n.w/2)+40,y0=d3.min(nodes,n=>n.y-n.h/2)-80,y1=d3.max(nodes,n=>n.y+n.h/2)+40;
+  const W=svgEl.clientWidth,H=svgEl.clientHeight,k=Math.min(W/(x1-x0),H/(y1-y0),1);
+  const t=d3.zoomIdentity.translate(W/2-k*(x0+x1)/2,H/2-k*(y0+y1)/2).scale(k);
+  (anim&&!reduce()?svg.transition().duration(500):svg).call(zoom.transform,t);
+}
+function focusOn(id){
+  const n=byId[id],W=svgEl.clientWidth,H=svgEl.clientHeight,k=Math.max(d3.zoomTransform(svgEl).k,.8);
+  const t=d3.zoomIdentity.translate(W/2-k*n.x,H/2-k*n.y).scale(k);
+  (reduce()?svg:svg.transition().duration(600)).call(zoom.transform,t);
+}
+const key=(a,b)=>a<b?a+"|"+b:b+"|"+a;
+
+function select(id,focus){
+  cur=id;
+  if(!id){nodeSel.classed("dim sel lin",false);linkSel.classed("dim hl lin",false);renderPanel(null);return}
+  const nb=new Set([id]);
+  links.forEach(l=>{if(l.source.id===id)nb.add(l.target.id);if(l.target.id===id)nb.add(l.source.id)});
+  const paths=lineages(id),lin=new Set(),le=new Set();
+  paths.forEach(p=>{p.forEach(x=>lin.add(x));for(let i=0;i<p.length-1;i++)le.add(key(p[i],p[i+1]))});
+  const touch=l=>l.source.id===id||l.target.id===id;
+  nodeSel.classed("sel",d=>d.id===id).classed("lin",d=>lin.has(d.id)&&d.id!==id).classed("dim",d=>!nb.has(d.id)&&!lin.has(d.id));
+  linkSel.classed("hl",touch).classed("lin",l=>le.has(key(l.source.id,l.target.id)))
+    .classed("dim",l=>!touch(l)&&!le.has(key(l.source.id,l.target.id)));
+  renderPanel(id,paths);
+  if(focus)focusOn(id);
+}
+
+const chip=id=>{const n=byId[id];return`<button class="chip k-${n.k}" data-id="${id}">${esc(n.name)}</button>`};
+const lnk=id=>`<button class="lnk" data-id="${id}">${esc(byId[id].name)}</button>`;
+const out=(id,r)=>E.filter(e=>e[0]===id&&e[2]===r).map(e=>e[1]);
+const inn=(id,r)=>E.filter(e=>e[1]===id&&e[2]===r).map(e=>e[0]);
+const join=a=>a.map(lnk).join(", ");
+
+function renderPanel(id,paths){
+  const P=document.getElementById("panel");
+  if(!id){
+    P.innerHTML=`<h2>Đọc bản đồ thế nào</h2>
+    <p class="def">Mỗi giải pháp sinh ra để giải một vấn đề, rồi lại gây ra vấn đề mới, và vấn đề mới đó lại cần giải pháp khác. Chọn một nút để thấy nó đến từ đâu: chuỗi nguyên nhân sẽ sáng lên trên bản đồ.</p>
+    <h3>Bắt đầu từ gốc</h3>
+    <div>${["monolith","p_users","rdbms","tpr","session","p_env"].map(chip).join("")}</div>
+    <h3>Thử hỏi “vì sao có nó?”</h3>
+    <div>${["idem","outbox","cb","vthread","expand","single","zerotrust","saga"].map(chip).join("")}</div>
+    <p class="hint">Kéo để di chuyển bản đồ, cuộn hoặc chụm ngón tay để phóng to, kéo một nút để sắp xếp lại.</p>`;
+    return;
+  }
+  const n=byId[id];
+  let h=`<div class="kind">${KIND[n.k]} trong nhóm ${C[n.c].n}</div><h2>${esc(n.name)}</h2><p class="def">${esc(n.def)}</p>`;
+  if(paths&&paths.length){
+    h+=`<h3>${n.k==="prob"?"Vấn đề này đến từ đâu":"Vì sao nó ra đời"}</h3>`;
+    paths.forEach(p=>{
+      h+=`<div class="chain">`;
+      p.forEach((x,i)=>{
+        if(i>0){const nx=byId[x],pv=byId[p[i-1]];
+          h+=`<div class="via">${nx.k==="prob"?(pv.k==="prob"?"dẫn tới":"gây ra"):"được giải quyết bởi"}</div>`}
+        h+=x===id?`<div class="chip k-${byId[x].k} cur" style="display:inline-block;cursor:default">${esc(byId[x].name)}</div>`:chip(x);
+      });
+      h+=`</div>`;
+    });
+  }
+  if(n.k==="prob"){
+    const causes=inn(id,"c"),sols=inn(id,"s"),leads=out(id,"c");
+    if(causes.length)h+=`<h3>Nguyên nhân</h3><div>${causes.map(chip).join("")}</div>`;
+    if(sols.length){h+=`<h3>Giải pháp</h3>`;sols.forEach(s=>{const nw=out(s,"c");h+=`<div class="item">${chip(s)}${nw.length?`<div class="sub">nhưng lại gây ra ${join(nw)}</div>`:""}</div>`})}
+    else h+=`<h3>Giải pháp</h3><p class="hint">Không có lời giải triệt để; đây là một đánh đổi phải chấp nhận và giảm thiểu như mô tả ở trên.</p>`;
+    if(leads.length)h+=`<h3>Dẫn tới</h3><div>${leads.map(chip).join("")}</div>`;
+  }else{
+    const solves=out(id,"s"),causes=out(id,"c");
+    if(solves.length){h+=`<h3>Sinh ra để giải quyết</h3>`;solves.forEach(p=>{const by=inn(p,"c");h+=`<div class="item">${chip(p)}${by.length?`<div class="sub">vấn đề của ${join(by)}</div>`:""}</div>`})}
+    if(causes.length){h+=`<h3>Cái giá phải trả</h3>`;causes.forEach(p=>{const fx=inn(p,"s").filter(x=>x!==id);h+=`<div class="item">${chip(p)}${fx.length?`<div class="sub">giải bằng ${join(fx)}</div>`:""}</div>`})}
+  }
+  const rel=[...out(id,"r"),...inn(id,"r")];
+  if(rel.length)h+=`<h3>Liên quan</h3><div>${rel.map(chip).join("")}</div>`;
+  P.innerHTML=h;P.scrollTop=0;
+}
+
+document.getElementById("panel").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)select(b.dataset.id,true)});
+document.getElementById("fitBtn").onclick=()=>{select(null);fit(true)};
+const q=document.getElementById("q");
+q.addEventListener("change",()=>{const v=q.value.trim().toLowerCase();if(!v)return;
+  const n=nodes.find(n=>n.name.toLowerCase()===v)||nodes.find(n=>n.name.toLowerCase().includes(v));
+  if(n){select(n.id,true);q.value=""}});
+
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{build();renderPanel(null)});
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Đường dẫn tới thư mục pintos/src của bạn (một dòng), ví dụ:
+# ~/pintos/src

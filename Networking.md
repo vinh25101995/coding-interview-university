@@ -1,5 +1,7 @@
 # Computer Networking for Backend Engineers — Interview Guide
 
+> 🏋️ **Bài tập thực hành:** [`Networking-Exercises.md`](Networking-Exercises.md) — mini project theo từng chương + mốc lab xuyên suốt [`order-lab`](Labs-OrderLab.md). Đọc xong chương nào, làm bài của chương đó ngay.
+
 Tài liệu ôn tập **Networking** dành cho Backend/Java engineer: từ mô hình phân tầng, IP, TCP/UDP, DNS, HTTP, TLS → I/O model, load balancing, networking trên Cloud/Kubernetes → kỹ năng **troubleshooting** và các câu hỏi phỏng vấn thường gặp.
 
 > 💡 **Tài liệu liên quan**:

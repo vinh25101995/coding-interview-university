@@ -1,0 +1,8 @@
+build/
+**/build/
+__pycache__/
+os/a02_words/student/words
+os/a02_words/student/words_mt
+os/a03_timeout/student/mytimeout
+os/a04_shell/student/mysh
+os/a11_http/student/httpserver

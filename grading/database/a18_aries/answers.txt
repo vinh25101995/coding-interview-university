@@ -1,0 +1,23 @@
+# A18 — ARIES bằng tay. Đề: Database-Exercises.md A18. Giải trên giấy rồi điền.
+# Danh sách viết dạng [a, b, c]. Transaction viết T1, T2. Trang viết P1, P2, P3.
+
+# 1. Pha Analysis
+analysis.att =                # các transaction còn trong ATT sau Analysis, vd [T1, T2]
+analysis.t1_last_lsn =        # lastLSN của T1
+analysis.dpt.P1 =             # recLSN của P1 trong DPT (bỏ trống nếu P1 không có trong DPT)
+analysis.dpt.P2 =
+analysis.dpt.P3 =
+
+# 2. Pha Redo
+redo.start_lsn =              # LSN bắt đầu quét redo
+redo.applied =                # các LSN THỰC SỰ được redo, vd [60, 80]
+redo.skipped =                # các LSN update được xét nhưng bỏ qua
+
+# 3. Pha Undo
+undo.order =                  # các LSN được undo theo thứ tự
+undo.clr_count =              # số CLR được ghi
+
+# 4. Giá trị cuối cùng trên đĩa sau recovery
+final.A =
+final.B =
+final.C =

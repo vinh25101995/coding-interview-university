@@ -1,0 +1,11 @@
+# OS A8 phần 2 — Banker's algorithm. Đề: OS-Exercises.md A8. Vector viết [A, B, C].
+available =                 # vd [1, 2, 3]
+need.T0 =
+need.T1 =
+need.T2 =
+need.T3 =
+need.T4 =
+initial_state_safe =        # yes / no
+safe_sequence =             # vd [T1, T3, T0, T2, T4] — grader chấp nhận MỌI thứ tự an toàn hợp lệ
+t4_request_101 =            # grant / deny
+t1_request_100 =            # grant / deny

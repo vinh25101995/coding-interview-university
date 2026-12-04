@@ -1,5 +1,7 @@
 # Database Internals & Interview Guide
 
+> 🏋️ **Bài tập thực hành:** [`Database-Exercises.md`](Database-Exercises.md) — mini project theo từng chương + mốc lab xuyên suốt [`order-lab`](Labs-OrderLab.md). Đọc xong chương nào, làm bài của chương đó ngay.
+
 Tài liệu ôn tập Database từ nền tảng SQL/thiết kế schema → internals của storage engine (dựa trên lộ trình **CMU 15-445/645 Intro to Database Systems** và 15-721) → hệ phân tán → thực chiến MySQL/PostgreSQL cho phỏng vấn Backend.
 
 > 💡 **Tài liệu liên quan**:

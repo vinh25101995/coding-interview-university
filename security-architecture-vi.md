@@ -1,5 +1,7 @@
 # Kiến trúc Bảo mật (Security Architecture) — Lỗ hổng, Tấn công & Phòng thủ
 
+> 🏋️ **Bài tập thực hành:** [`Security-Exercises.md`](Security-Exercises.md) — mini project theo từng chương + mốc lab xuyên suốt [`order-lab`](Labs-OrderLab.md). Đọc xong chương nào, làm bài của chương đó ngay.
+
 > Tài liệu bổ sung cho mục [Bảo mật](translations/README-vi.md#bảo-mật) của Coding Interview University.
 > Phần áp dụng cho **Java Spring Boot** nằm ở [mục 15](#15-lưu-ý-trong-java-spring-boot).
 > Mục tiêu: nắm được **tư duy kiến trúc bảo mật**, nhận diện **các lỗ hổng phổ biến**, hiểu **cách kẻ tấn công khai thác** ở mức khái niệm và **cách phòng thủ** — đủ để trả lời phỏng vấn và áp dụng khi thiết kế hệ thống.

@@ -1,0 +1,8 @@
+# OS A14 (phần ✍️) — Thay trang. Chuỗi A B C A B D A D B C B, 3 frame rỗng ban đầu.
+fifo.faults =
+lru.faults =
+opt.faults =
+# Chuỗi 1 2 3 4 1 2 5 1 2 3 4 5 với FIFO
+belady.fifo_3_frames =
+belady.fifo_4_frames =
+lru_has_belady_anomaly =       # yes / no

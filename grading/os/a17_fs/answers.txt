@@ -1,0 +1,10 @@
+# OS A17 — Bài tính file system. Đề: OS-Exercises.md A17.
+q1.max_file_kb =
+q2.disk_reads =
+q3.disk_reads =
+q4.fat_lookups =
+q5.hard_link_data_survives =       # yes / no
+q5.cat_dangling_symlink =          # ok / error
+q5.open_fd_still_readable =        # yes / no
+q6.only_directory_block_written =  # leak / dangling  (mục thư mục trỏ inode rác hay chỉ rò rỉ?)
+q6.only_bitmap_written =           # leak / dangling

@@ -1,0 +1,12 @@
+# OS A16 (phần ✍️) — Queueing & đĩa. Đề: OS-Exercises.md A16. Đơn vị như tên khoá.
+q1.random_4k_read_ms =
+q1.max_iops =
+q1.sequential_1mb_ms =
+q1.random_256x4k_s =
+q2.utilization =
+q2.tq_ms =
+q2.time_in_system_ms =
+q2.avg_requests_in_system =
+q2.tq_ms_at_120_per_s =
+q3.busy_connections =
+q3.min_pool_for_70pct =
